@@ -1,66 +1,40 @@
-# Phan tich va thiet ke: tiet kiem tich luy Techcombank
+# PHÂN TÍCH BÀI TẬP
 
-## 1. Input / Output
+## 1. Input / Output từng chức năng (1–5)
 
-| Chuc nang | Du lieu vao | Ket qua khi hop le | Ket qua khi gap loi |
+| Chức năng | Dữ liệu nhập (kiểu) | Kết quả in ra khi hợp lệ | Thông báo trong các bẫy |
 |---|---|---|---|
-| 1. Nhap tien gui va lai suat | Chuoi tien gui va chuoi lai suat | In Da luu: gui <tien>, lai <lai>%/nam. | Tien ngoai 1.000.000-10.000.000.000 hoac lai ngoai 0-20 va hon 2 chu so thap phan: in thong bao loi tu ham parse_money hoac parse_rate |
-| 2. So du sau n thang | So nguyen thang tu 1 den 600 | In Sau <n> thang: <tien> | Chua nhap du lieu: Chua nhap tien gui va lai suat (chuc nang 1). So thang ngoai khoang: Loi: So thang phai la so nguyen tu 1 den 600 |
-| 3. So thang dat muc tieu | Chuoi so tien muc tieu | In Can <k> thang de dat <tien>. | Chua nhap du lieu thi bao chua nhap. Muc tieu da dat thi tra 0 thang. Lai 0 hoac so du khong tang thi bao So du khong tang, khong bao gio dat muc tieu. Qua 600 thang thi bao Can hon 600 thang de dat muc tieu |
-| 4. Bang so du cuoi moi nam | So nguyen nam tu 1 den 50 | Moi dong co dang Nam <i>: <tien> | Chua nhap du lieu hoac so nam ngoai khoang thi in thong bao loi tuong ung |
-| 5. Thoat | Khong can nhap them | In loi cam on va ket thuc chuong trinh | Lua chon menu sai: Lua chon khong hop le, vui long nhap so tu 1 den 5. |
+| **1. Nhập tiền gửi và lãi suất** | Tiền gửi: số nguyên từ 1.000.000 đến 10.000.000.000 đồng.<br>Lãi suất: số từ 0 đến 20%/năm, tối đa 2 chữ số thập phân. | `Đã lưu: gửi <tiền>đ, lãi <lãi suất>%/năm.` | Tiền sai: `Lỗi: Số tiền phải là số nguyên từ 1.000.000 đến 10.000.000.000`.<br>Lãi suất sai: `Lỗi: Lãi suất phải từ 0 đến 20 (%/năm), tối đa 2 chữ số thập phân`.<br>Không lưu nếu một trong hai dữ liệu sai. |
+| **2. Số dư sau n tháng** | Số tháng: số nguyên từ 1 đến 600. | `Sau <n> tháng: <số dư>đ` | Chưa nhập chức năng 1: `Chưa nhập tiền gửi và lãi suất (chức năng 1).`<br>Tháng sai: `Lỗi: Số tháng phải là số nguyên từ 1 đến 600` |
+| **3. Số tháng để đạt mục tiêu** | Mục tiêu: số nguyên từ 1.000.000 đến 10.000.000.000 đồng. | `Cần <k> tháng để đạt <tiền>.` Mục tiêu không lớn hơn tiền gửi thì `k = 0`. | Chưa nhập chức năng 1: `Chưa nhập tiền gửi và lãi suất (chức năng 1).`<br>Mục tiêu sai: báo lỗi số tiền.<br>Lãi tháng bằng 0: `Số dư không tăng, không bao giờ đạt mục tiêu`.<br>Quá 600 tháng: `Cần hơn 600 tháng để đạt mục tiêu` |
+| **4. Bảng số dư cuối mỗi năm** | Số năm: số nguyên từ 1 đến 50. | Mỗi năm in một dòng: `Năm <i>: <tiền>` | Chưa nhập chức năng 1: `Chưa nhập tiền gửi và lãi suất (chức năng 1).`<br>Số năm sai: `Lỗi: Số năm phải là số nguyên từ 1 đến 50` |
+| **5. Thoát** | Chọn số `5`. | In lời cảm ơn và kết thúc chương trình. | Chọn ngoài khoảng 1–5: `Lỗi: Lựa chọn không hợp lệ, vui lòng nhập số từ 1 đến 5.` rồi hiện lại menu. |
 
-## 2. Luong chuong trinh
+## 2. Luồng hoạt động của chương trình
 
-### Chuc nang 1: Nhap tien gui va lai suat
+1. Hiện menu và nhận lựa chọn.
+2. Kiểm tra lựa chọn; nếu chọn chức năng 1 thì kiểm tra rồi lưu tiền gửi và lãi suất.
+3. Với chức năng 2–4, kiểm tra đã có thông tin chức năng 1 chưa.
+4. Nhận và kiểm tra dữ liệu của chức năng được chọn, sau đó tính và in kết quả.
+5. Nếu dữ liệu sai, in thông báo lỗi rồi quay lại menu. Chọn 5 thì kết thúc.
 
-1. Doc chuoi tien gui va chuoi lai suat.
-2. Goi parse_money de kiem tra tien va chuyen thanh so nguyen.
-3. Goi parse_rate de kiem tra lai suat va chuyen thanh diem co ban.
-4. Neu ca hai hop le thi luu tien goc va lai suat.
-5. Neu co loi thi giu nguyen du lieu cu va hien thong bao loi.
+## 3. Giải thích 3 hàm đệ quy
 
-### Chuc nang 2: So du sau n thang
+### `balance_after`
+- **Trường hợp dừng:** Đã tính đủ số tháng thì trả về số dư.
+- **Bước gọi đệ quy:** Tính lãi tháng, cộng vào số dư và gọi lại với số tháng giảm 1.
+- **Vì sao chắc chắn dừng:** Số tháng giảm dần về 0, kể cả khi lãi bằng 0.
 
-1. Neu chua co tien va lai suat thi thong bao chua nhap du lieu.
-2. Doc so thang va kiem tra nam trong khoang 1 den 600.
-3. Goi balance_after voi tien goc, lai suat va so thang.
-4. In so du sau khi tinh lai nhap goc tung thang.
+### `months_to_reach`
+- **Trường hợp dừng:** Đạt mục tiêu thì trả về số tháng; lãi tháng bằng 0 hoặc vượt giới hạn 600 tháng thì báo lỗi.
+- **Bước gọi đệ quy:** Cộng lãi vào số dư rồi gọi lại với số tháng tăng 1.
+- **Vì sao chắc chắn dừng:** Số tháng tăng đến tối đa 600; nếu lãi bằng 0 thì báo lỗi ngay.
 
-### Chuc nang 3: So thang dat muc tieu
+### `yearly_table`
+- **Trường hợp dừng:** Đã tính đủ số năm thì trả về danh sách rỗng.
+- **Bước gọi đệ quy:** Tính số dư sau 12 tháng, thêm vào kết quả rồi gọi lại với số năm giảm 1.
+- **Vì sao chắc chắn dừng:** Số năm giảm dần về 0, kể cả khi lãi bằng 0.
 
-1. Neu chua co tien va lai suat thi thong bao chua nhap du lieu.
-2. Doc muc tieu va dung parse_money de kiem tra gia tri.
-3. Neu muc tieu khong lon hon tien gui thi so thang la 0.
-4. Goi months_to_reach de tim so thang toi thieu.
-5. Neu loi lai khong tang hoac qua gioi han thi in thong bao loi.
-6. Neu thanh cong thi in so thang va muc tieu da dinh dang.
+## 4. Độ sâu đệ quy của `months_to_reach` và giới hạn 600 tháng
 
-### Chuc nang 4: Bang so du cuoi moi nam
-
-1. Neu chua co tien va lai suat thi thong bao chua nhap du lieu.
-2. Doc so nam va kiem tra nam trong khoang 1 den 50.
-3. Goi yearly_table de tinh so du cuoi tung nam.
-4. In tung dong theo thu tu tu nam 1 den nam da nhap.
-
-### Chuc nang 5: Thoat
-
-In loi cam on va ket thuc vong lap menu.
-
-Neu lua chon khong hop le thi in thong bao loi va hien lai menu.
-
-## 3. Ba ham de quy
-
-| Ham | Truong hop co so | Buoc de quy | Ly do chac chan dung |
-|---|---|---|---|
-| balance_after | months == 0, tra ve principal | Tinh lai cua thang hien tai, cong lai vao goc, goi lai voi so thang giam mot | Moi lan goi giam months mot don vi cho den 0 |
-| months_to_reach | Principal da dat muc tieu, tra ve months; lai bang 0 thi bao loi; months >= 600 thi bao loi | Cong lai vao so du va tang months len mot, sau do goi lai voi muc tieu khong doi | So thang tang dan toi muc tieu hoac gap co so lai khong tang/qua 600 thang |
-| yearly_table | years == 0, tra ve danh sach rong | Goi ham de tinh bang cua cac nam truoc, sau do them so du cuoi nam hien tai vao cuoi danh sach | Moi lan goi giam years mot don vi cho den 0 |
-
-## 4. Do sau de quy va gioi han 600 thang
-
-Ham months_to_reach co the dat toi da khoang 600 tang loi goi vi ham kiem tra months >= 600 truoc khi goi tiep va khong cho phep vuot qua gioi han nay.
-
-Python thong thuong gioi han khoang 1.000 tang de quy. Gioi han 600 thang giup ham luon dung truoc khi cham gan gioi han nay neu muc tieu khong the dat som.
-
-Ngoai ra, ham kiem tra lai cua thang hien tai ngay truoc buoc de quy. Neu lai bang 0 thi ham nem ValueError va khong tiep tuc goi lai. Nhu vay chuong trinh se khong de quy vo han khi lai suat bang 0 hoac so du qua nho.
+Hàm bắt đầu ở tháng 0 và dừng khi đạt mục tiêu hoặc chạm tháng 600. Vì vậy, tối đa có 601 lần gọi tính cả lần đầu; giới hạn này tránh gọi đệ quy quá sâu và gây `RecursionError`.
